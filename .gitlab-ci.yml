@@ -31,7 +31,7 @@ plugin:
     - export GOPROXY=https://athens.mouf.io
     - export GOOS=freebsd
     - export GOARCH=amd64
-    - go build -trimpath -buildmode=plugin -o errorsis.so plugin/errorsis.go
+    - CGO_ENABLED=1 go build -trimpath -buildmode=plugin -o errorsis.so ./plugin
 
 lint:
   stage: test
@@ -45,7 +45,8 @@ lint:
     - export PATH=${GOBIN}:${PATH}
     - go mod tidy -v
     - git diff | diff -u /dev/null -
-    - go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.4.0
+    - go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+    - sh ./sync-plugin.sh
     - golangci-lint run ./...
 
 go-test:

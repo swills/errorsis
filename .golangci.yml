@@ -1,6 +1,4 @@
 version: "2"
-run:
-  go: "1.24"
 linters:
   enable:
     - asasalint
@@ -19,6 +17,7 @@ linters:
     - errchkjson
     - errname
     - errorlint
+    - errorsis
     - exhaustive
     - forbidigo
     - forcetypeassert
@@ -83,6 +82,9 @@ linters:
     - wsl_v5
     - zerologlint
   settings:
+    custom:
+      errorsis:
+        path: ./errorsis.so
     cyclop:
       max-complexity: 16
     funlen:

@@ -1,0 +1,55 @@
+version: "3"
+
+tasks:
+  default:
+    desc: Lint, test, and build the CLI and plugin
+    cmds:
+      - task: build
+      - task: plugin
+
+  fmt:
+    desc: Format all Go source files
+    cmds:
+      - golangci-lint fmt
+
+  lint:
+    desc: Lint the project
+    deps: [plugin-only]
+    cmds:
+      - golangci-lint run
+
+  test:
+    desc: Run the test suite with race detection
+    run: once
+    deps: [lint]
+    cmds:
+      - go test -race -shuffle=on -count=1 ./...
+
+  cover:
+    desc: Run tests and report coverage
+    cmds:
+      - go test -race -shuffle=on -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build the standalone analyzer
+    deps: [test]
+    sources:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+    generates:
+      - errorsis
+    cmds:
+      - go build -trimpath -o errorsis ./cmd/errorsis
+
+  plugin:
+    desc: Build the golangci-lint plugin and run checks
+    deps: [test]
+
+  plugin-only:
+    aliases: [plugin-sync]
+    desc: Sync module versions, build errorsis.so and verify it loads
+    run: once
+    cmds:
+      - sh ./sync-plugin.sh

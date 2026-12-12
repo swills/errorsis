@@ -16,16 +16,25 @@ jobs:
     name: lint
     runs-on: arc-runner-set-errorsis
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: 'go.mod'
-      - name: Install dependencies
+      - name: Install plugin and race detector prerequisites
         run: |
-          go get ./cmd/...
-      - name: golangci-lint
-        uses: golangci/golangci-lint-action@v8
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcc libc6-dev
+      - name: Build golangci-lint with the plugin's Go toolchain
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.4.0
-          args: --timeout=60m
+          version: v2.16.0
+          install-mode: goinstall
+          install-only: true
+      - name: Build plugin and lint
+        run: |
+          sh ./sync-plugin.sh
+          golangci-lint config verify
+          golangci-lint run --timeout=60m
+      - name: Test
+        run: go test -race -shuffle=on -count=1 ./...
