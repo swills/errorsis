@@ -52,5 +52,9 @@ CGO_ENABLED=1 go build -modfile="$work/go.mod" -trimpath="$trimpath" \
 cp .golangci.yml "$work/"
 "$lint" linters --config "$work/.golangci.yml" --enable-only errorsis >/dev/null
 
-mv "$work/go.mod" "$work/go.sum" "$work/errorsis.so" .
-printf 'Updated go.mod and go.sum; golangci-lint loaded errorsis.so successfully.\n'
+# During pre-commit the host's dependency versions are for the plugin only.
+if [ "${PLUGIN_CHECK:-}" != 1 ]; then
+    mv "$work/go.mod" "$work/go.sum" .
+fi
+mv "$work/errorsis.so" .
+printf 'golangci-lint loaded errorsis.so successfully.\n'

@@ -1,8 +1,10 @@
+// Command plugin exposes errorsis as a golangci-lint Go plugin.
 package main
 
 import (
-	"github.com/swills/errorsis"
 	"golang.org/x/tools/go/analysis"
+
+	"github.com/swills/errorsis"
 )
 
 func New(_ any) ([]*analysis.Analyzer, error) {

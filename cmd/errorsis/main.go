@@ -1,8 +1,10 @@
+// Command errorsis checks errors.Is calls for pointer-only error targets.
 package main
 
 import (
-	"github.com/swills/errorsis"
 	"golang.org/x/tools/go/analysis/singlechecker"
+
+	"github.com/swills/errorsis"
 )
 
 func main() {
